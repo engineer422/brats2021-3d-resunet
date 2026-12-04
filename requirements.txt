@@ -1,0 +1,10 @@
+streamlit
+torch
+monai
+nibabel
+scipy
+numpy
+pandas
+matplotlib
+scikit-image
+plotly
