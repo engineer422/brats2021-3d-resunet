@@ -30,12 +30,16 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LOCAL_MODEL_PATH = os.path.join(BASE_DIR, "final_3d_resunet_WT_TC_ET.pth")
 DRIVE_MODEL_PATH = "/content/drive/MyDrive/BraTS_3D_ResUNet/final_3d_resunet_WT_TC_ET.pth"
 
-# Herkese açık web yayınında (Streamlit Cloud) model GitHub'da yoksa buraya koyacağın direkt indirme linkinden çeker
-MODEL_URL = "https://github.com/engineer422/brats2021-3d-resunet/releases/tag/v1.0"  # Örn: "https://github.com/kullanici/repo/releases/download/v1.0/final_3d_resunet_WT_TC_ET.pth"
+# GitHub Release üzerinden otomatik model indirme bağlantısı
+MODEL_URL = "https://github.com/engineer422/brats2021-3d-resunet/releases/download/v1.0/final_3d_resunet_WT_TC_ET.pth"
 
 STRUCT_26 = ndimage.generate_binary_structure(rank=3, connectivity=3)
 
 def resolve_model_path():
+    # Daha önce yarım/HTML (1 MB'tan küçük) bir dosya indiyse temizle
+    if os.path.exists(LOCAL_MODEL_PATH) and os.path.getsize(LOCAL_MODEL_PATH) < 1_000_000:
+        os.remove(LOCAL_MODEL_PATH)
+
     if os.path.exists(LOCAL_MODEL_PATH):
         return LOCAL_MODEL_PATH
     if os.path.exists(DRIVE_MODEL_PATH):
@@ -43,6 +47,10 @@ def resolve_model_path():
     if MODEL_URL:
         with st.spinner("Model ağırlıkları bulut sunucusundan indiriliyor (ilk açılışta bir kez yapılır)..."):
             urllib.request.urlretrieve(MODEL_URL, LOCAL_MODEL_PATH)
+        if os.path.getsize(LOCAL_MODEL_PATH) < 1_000_000:
+            os.remove(LOCAL_MODEL_PATH)
+            st.error("İndirilen model dosyası geçersiz. Lütfen GitHub Release etiket adını (v1.0) ve sürümün yayınlandığını kontrol edin.")
+            st.stop()
         return LOCAL_MODEL_PATH
     return None
 
@@ -63,7 +71,6 @@ def find_patient_folders():
         for p_dir in sorted(glob.glob(os.path.join(root, "BraTS2021_*"))):
             if os.path.isdir(p_dir):
                 pid = os.path.basename(p_dir)
-                # 4 modalitenin de mevcut olduğunu doğrula
                 has_all = all(len(glob.glob(os.path.join(p_dir, f"*_{m}.nii.gz"))) > 0 for m in ["flair", "t1", "t1ce", "t2"])
                 if has_all and pid not in found_patients:
                     found_patients[pid] = p_dir
