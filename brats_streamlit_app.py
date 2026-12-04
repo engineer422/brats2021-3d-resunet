@@ -82,7 +82,7 @@ def load_segmentation_model(model_path):
         strides=(2, 2, 2, 2),
         num_res_units=2
     ).to(device)
-    ckpt = torch.load(model_path, map_location=device)
+    ckpt = torch.load(model_path, map_location=device, weights_only=False)
     state_dict = ckpt["model_state_dict"] if isinstance(ckpt, dict) and "model_state_dict" in ckpt else ckpt
     model.load_state_dict(state_dict, strict=True)
     model.eval()
