@@ -31,7 +31,7 @@ LOCAL_MODEL_PATH = os.path.join(BASE_DIR, "final_3d_resunet_WT_TC_ET.pth")
 DRIVE_MODEL_PATH = "/content/drive/MyDrive/BraTS_3D_ResUNet/final_3d_resunet_WT_TC_ET.pth"
 
 # Herkese açık web yayınında (Streamlit Cloud) model GitHub'da yoksa buraya koyacağın direkt indirme linkinden çeker
-MODEL_URL = ""  # Örn: "https://github.com/kullanici/repo/releases/download/v1.0/final_3d_resunet_WT_TC_ET.pth"
+MODEL_URL = "https://github.com/engineer422/brats2021-3d-resunet/releases/tag/v1.0"  # Örn: "https://github.com/kullanici/repo/releases/download/v1.0/final_3d_resunet_WT_TC_ET.pth"
 
 STRUCT_26 = ndimage.generate_binary_structure(rank=3, connectivity=3)
 
